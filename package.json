@@ -1,0 +1,48 @@
+{
+  "name": "MonthlyEnergyConsumption",
+  "version": "1.0.0",
+  "description": "A simple CAP project.",
+  "dependencies": {
+    "@cap-js-community/odata-v2-adapter": "^1.15.10",
+    "@cap-js/hana": "^2",
+    "@sap/cds": "^9",
+    "@sap/xssec": "^4.13.0",
+    "express": "^4"
+  },
+  "devDependencies": {
+    "@cap-js/sqlite": "^2",
+    "@sap/cds-dk": "^9",
+    "cds-plugin-ui5": "^0.13.0",
+    "mbt": "^1.2.29",
+    "rimraf": "^5.0.5"
+  },
+  "scripts": {
+    "start": "cds-serve",
+    "undeploy": "cf undeploy MonthlyEnergyConsumption --delete-services --delete-service-keys --delete-service-brokers",
+    "build": "rimraf resources mta_archives && mbt build --mtar archive",
+    "deploy": "cf deploy mta_archives/archive.mtar --retries 1",
+    "watch-ui5ofarp": "cds watch --open ui5ofarp/index.html?sap-ui-xx-viewCache=false --livereload false",
+    "watch-fiori_with_blog": "cds watch --open fioriwithblog/index.html?sap-ui-xx-viewCache=false --livereload false",
+    "watch-overview_fiori": "cds watch --open overviewfiori/index.html?sap-ui-xx-viewCache=false --livereload false"
+  },
+  "private": true,
+  "cds": {
+    "fiori": {
+      "bypass_draft": true
+    },
+    "requires": {
+      "[production]": {
+        "auth": "mocked",
+        "db": "hana"
+      }
+    }
+  },
+  "workspaces": [
+    "app/*"
+  ],
+  "sapux": [
+    "app/ui5ofarp",
+    "app/fiori_with_blog",
+    "app/overview_fiori"
+  ]
+}

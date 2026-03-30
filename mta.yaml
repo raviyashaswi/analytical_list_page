@@ -1,0 +1,152 @@
+_schema-version: 3.3.0
+ID: MonthlyEnergyConsumption
+description: A simple CAP project.
+version: 1.0.0
+modules:
+- name: MonthlyEnergyConsumption-srv
+  type: nodejs
+  path: gen/srv
+  requires:
+  - name: MonthlyEnergyConsumption-db
+  - name: MonthlyEnergyConsumption-auth
+  provides:
+  - name: srv-api
+    properties:
+      srv-url: ${default-url}
+  parameters:
+    buildpack: nodejs_buildpack
+    instances: 1
+  build-parameters:
+    builder: npm-ci
+- name: MonthlyEnergyConsumption-db-deployer
+  type: hdb
+  path: gen/db
+  requires:
+  - name: MonthlyEnergyConsumption-db
+  parameters:
+    buildpack: nodejs_buildpack
+- name: MonthlyEnergyConsumption-app-content
+  type: com.sap.application.content
+  path: .
+  requires:
+  - name: MonthlyEnergyConsumption-repo-host
+    parameters:
+      content-target: true
+  build-parameters:
+    build-result: resources
+    requires:
+    - artifacts:
+      - ui5ofarp.zip
+      name: ui5ofarp
+      target-path: resources/
+    - artifacts:
+      - fioriwithblog.zip
+      name: fioriwithblog
+      target-path: resources/
+    - artifacts:
+      - overviewfiori.zip
+      name: overviewfiori
+      target-path: resources/
+- name: ui5ofarp
+  type: html5
+  path: app/ui5ofarp
+  build-parameters:
+    build-result: dist
+    builder: custom
+    commands:
+    - npm install
+    - npm run build:cf
+    supported-platforms: []
+- name: fioriwithblog
+  type: html5
+  path: app/fiori_with_blog
+  build-parameters:
+    build-result: dist
+    builder: custom
+    commands:
+    - npm install
+    - npm run build:cf
+    supported-platforms: []
+- name: overviewfiori
+  type: html5
+  path: app/overview_fiori
+  build-parameters:
+    build-result: dist
+    builder: custom
+    commands:
+    - npm install
+    - npm run build:cf
+    supported-platforms: []
+- name: MonthlyEnergyConsumption-destination-content
+  type: com.sap.application.content
+  requires:
+  - name: MonthlyEnergyConsumption-destination-service
+    parameters:
+      content-target: true
+  - name: MonthlyEnergyConsumption-repo-host
+    parameters:
+      service-key:
+        name: MonthlyEnergyConsumption-repo-host-key
+  - name: MonthlyEnergyConsumption-auth
+    parameters:
+      service-key:
+        name: MonthlyEnergyConsumption-auth-key
+  parameters:
+    content:
+      instance:
+        destinations:
+        - Name: qwerty_MonthlyEnergyConsumption_repo_host
+          ServiceInstanceName: MonthlyEnergyConsumption-html5-service
+          ServiceKeyName: MonthlyEnergyConsumption-repo-host-key
+          sap.cloud.service: qwerty
+        - Authentication: OAuth2UserTokenExchange
+          Name: qwerty_MonthlyEnergyConsumption_auth
+          ServiceInstanceName: MonthlyEnergyConsumption-auth
+          ServiceKeyName: MonthlyEnergyConsumption-auth-key
+          sap.cloud.service: qwerty
+        existing_destinations_policy: ignore
+  build-parameters:
+    no-source: true
+resources:
+- name: MonthlyEnergyConsumption-db
+  type: com.sap.xs.hdi-container
+  parameters:
+    service: hana
+    service-plan: hdi-shared
+- name: MonthlyEnergyConsumption-repo-host
+  type: org.cloudfoundry.managed-service
+  parameters:
+    service: html5-apps-repo
+    service-name: MonthlyEnergyConsumption-html5-service
+    service-plan: app-host
+- name: MonthlyEnergyConsumption-destination-service
+  type: org.cloudfoundry.managed-service
+  parameters:
+    config:
+      HTML5Runtime_enabled: true
+      version: 1.0.0
+    service: destination
+    service-name: MonthlyEnergyConsumption-destination-service
+    service-plan: lite
+- name: MonthlyEnergyConsumption-auth
+  type: org.cloudfoundry.managed-service
+  parameters:
+    config:
+      oauth2-configuration:
+        credential-types:
+        - binding-secret
+        - x509
+      tenant-mode: dedicated
+      xsappname: MonthlyEnergyConsumption-${org}-${space}
+    path: ./xs-security.json
+    service: xsuaa
+    service-plan: application
+parameters:
+  deploy_mode: html5-repo
+  enable-parallel-deployments: true
+build-parameters:
+  before-all:
+  - builder: custom
+    commands:
+    - npm ci
+    - npx cds build --production

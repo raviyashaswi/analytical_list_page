@@ -1,0 +1,299 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="1.0" xmlns:edmx="http://schemas.microsoft.com/ado/2007/06/edmx" xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata" xmlns:sap="http://www.sap.com/Protocols/SAPData">
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+    <edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/>
+  </edmx:Reference>
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Core.V1.xml" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+    <edmx:Include Alias="Core" Namespace="Org.OData.Core.V1"/>
+  </edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/UI.xml" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+    <edmx:Include Alias="UI" Namespace="com.sap.vocabularies.UI.v1"/>
+  </edmx:Reference>
+  <edmx:DataServices m:DataServiceVersion="2.0">
+    <Schema Namespace="EnergyAnalyticsService" xmlns="http://schemas.microsoft.com/ado/2008/09/edm">
+      <Annotation Term="Core.Links" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+        <Collection>
+          <Record>
+            <PropertyValue Property="rel" String="author"/>
+            <PropertyValue Property="href" String="https://cap.cloud.sap"/>
+          </Record>
+        </Collection>
+      </Annotation>
+      <EntityContainer Name="EntityContainer" m:IsDefaultEntityContainer="true">
+        <EntitySet Name="Apartments" EntityType="EnergyAnalyticsService.Apartments"/>
+        <EntitySet Name="BuildingTypes" EntityType="EnergyAnalyticsService.BuildingTypes"/>
+        <EntitySet Name="ApartmentConsumptions" EntityType="EnergyAnalyticsService.ApartmentConsumptions"/>
+        <EntitySet Name="BuildingTypes_texts" EntityType="EnergyAnalyticsService.BuildingTypes_texts"/>
+        <AssociationSet Name="Apartments_buildingType" Association="EnergyAnalyticsService.Apartments_buildingType">
+          <End Role="Apartments" EntitySet="Apartments"/>
+          <End Role="BuildingTypes" EntitySet="BuildingTypes"/>
+        </AssociationSet>
+        <AssociationSet Name="BuildingTypes_texts_1" Association="EnergyAnalyticsService.BuildingTypes_texts_1">
+          <End Role="BuildingTypes" EntitySet="BuildingTypes"/>
+          <End Role="BuildingTypes_texts" EntitySet="BuildingTypes_texts"/>
+        </AssociationSet>
+        <AssociationSet Name="BuildingTypes_localized" Association="EnergyAnalyticsService.BuildingTypes_localized">
+          <End Role="BuildingTypes" EntitySet="BuildingTypes"/>
+          <End Role="BuildingTypes_texts" EntitySet="BuildingTypes_texts"/>
+        </AssociationSet>
+        <AssociationSet Name="ApartmentConsumptions_apartment" Association="EnergyAnalyticsService.ApartmentConsumptions_apartment">
+          <End Role="ApartmentConsumptions" EntitySet="ApartmentConsumptions"/>
+          <End Role="Apartments" EntitySet="Apartments"/>
+        </AssociationSet>
+      </EntityContainer>
+      <EntityType Name="Apartments">
+        <Key>
+          <PropertyRef Name="ID"/>
+        </Key>
+        <Property Name="ID" Type="Edm.Guid" Nullable="false"/>
+        <Property Name="apartmentNo" Type="Edm.String" MaxLength="10"/>
+        <Property Name="street" Type="Edm.String" MaxLength="60"/>
+        <Property Name="city" Type="Edm.String" MaxLength="40"/>
+        <NavigationProperty Name="buildingType" Relationship="EnergyAnalyticsService.Apartments_buildingType" FromRole="Apartments" ToRole="BuildingTypes"/>
+        <Property Name="buildingType_code" Type="Edm.String" MaxLength="3"/>
+        <Property Name="floorArea" Type="Edm.Decimal" Precision="6" Scale="1"/>
+      </EntityType>
+      <EntityType Name="BuildingTypes">
+        <Key>
+          <PropertyRef Name="code"/>
+        </Key>
+        <Property Name="code" Type="Edm.String" MaxLength="3" Nullable="false"/>
+        <Property Name="name" Type="Edm.String" MaxLength="30"/>
+        <NavigationProperty Name="texts" Relationship="EnergyAnalyticsService.BuildingTypes_texts_1" FromRole="BuildingTypes" ToRole="BuildingTypes_texts"/>
+        <NavigationProperty Name="localized" Relationship="EnergyAnalyticsService.BuildingTypes_localized" FromRole="BuildingTypes" ToRole="BuildingTypes_texts"/>
+      </EntityType>
+      <EntityType Name="ApartmentConsumptions">
+        <Key>
+          <PropertyRef Name="ID"/>
+        </Key>
+        <Property Name="ID" Type="Edm.String" Nullable="false"/>
+        <NavigationProperty Name="apartment" Relationship="EnergyAnalyticsService.ApartmentConsumptions_apartment" FromRole="ApartmentConsumptions" ToRole="Apartments"/>
+        <Property Name="apartment_ID" Type="Edm.Guid"/>
+        <Property Name="readingDate" Type="Edm.DateTime" sap:display-format="Date"/>
+        <Property Name="kWh" Type="Edm.Decimal" Precision="9" Scale="2"/>
+        <Property Name="year" Type="Edm.Int32"/>
+        <Property Name="month" Type="Edm.Int32"/>
+      </EntityType>
+      <EntityType Name="BuildingTypes_texts">
+        <Key>
+          <PropertyRef Name="locale"/>
+          <PropertyRef Name="code"/>
+        </Key>
+        <Property Name="locale" Type="Edm.String" MaxLength="14" Nullable="false"/>
+        <Property Name="code" Type="Edm.String" MaxLength="3" Nullable="false"/>
+        <Property Name="name" Type="Edm.String" MaxLength="30"/>
+      </EntityType>
+      <Association Name="Apartments_buildingType">
+        <End Role="Apartments" Type="EnergyAnalyticsService.Apartments" Multiplicity="*"/>
+        <End Role="BuildingTypes" Type="EnergyAnalyticsService.BuildingTypes" Multiplicity="0..1"/>
+        <ReferentialConstraint>
+          <Principal Role="BuildingTypes">
+            <PropertyRef Name="code"/>
+          </Principal>
+          <Dependent Role="Apartments">
+            <PropertyRef Name="buildingType_code"/>
+          </Dependent>
+        </ReferentialConstraint>
+      </Association>
+      <Association Name="BuildingTypes_texts_1">
+        <End Role="BuildingTypes" Type="EnergyAnalyticsService.BuildingTypes" Multiplicity="1">
+          <OnDelete Action="Cascade"/>
+        </End>
+        <End Role="BuildingTypes_texts" Type="EnergyAnalyticsService.BuildingTypes_texts" Multiplicity="*"/>
+      </Association>
+      <Association Name="BuildingTypes_localized">
+        <End Role="BuildingTypes" Type="EnergyAnalyticsService.BuildingTypes" Multiplicity="*"/>
+        <End Role="BuildingTypes_texts" Type="EnergyAnalyticsService.BuildingTypes_texts" Multiplicity="0..1"/>
+      </Association>
+      <Association Name="ApartmentConsumptions_apartment">
+        <End Role="ApartmentConsumptions" Type="EnergyAnalyticsService.ApartmentConsumptions" Multiplicity="*"/>
+        <End Role="Apartments" Type="EnergyAnalyticsService.Apartments" Multiplicity="0..1"/>
+        <ReferentialConstraint>
+          <Principal Role="Apartments">
+            <PropertyRef Name="ID"/>
+          </Principal>
+          <Dependent Role="ApartmentConsumptions">
+            <PropertyRef Name="apartment_ID"/>
+          </Dependent>
+        </ReferentialConstraint>
+      </Association>
+      <Annotations Target="EnergyAnalyticsService.Apartments/ID" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+        <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+      </Annotations>
+      <Annotations Target="EnergyAnalyticsService.ApartmentConsumptions" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+        <Annotation Term="UI.HeaderInfo">
+          <Record Type="UI.HeaderInfoType">
+            <PropertyValue Property="TypeName" String="Apartment Consumption Report"/>
+            <PropertyValue Property="TypeNamePlural" String="Apartment Consumption Reports"/>
+            <PropertyValue Property="ImageUrl" String="sap-icon://building"/>
+            <PropertyValue Property="Title">
+              <Record Type="UI.DataField">
+                <PropertyValue Property="Value" Path="ID"/>
+              </Record>
+            </PropertyValue>
+            <PropertyValue Property="Description">
+              <Record Type="UI.DataField">
+                <PropertyValue Property="Value" Path="apartmentNo"/>
+              </Record>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="UI.FieldGroup" Qualifier="HeaderDetails1">
+          <Record Type="UI.FieldGroupType">
+            <PropertyValue Property="Data">
+              <Collection>
+                <Record Type="UI.DataField">
+                  <PropertyValue Property="Value" Path="ID"/>
+                  <PropertyValue Property="Label" String="ID"/>
+                </Record>
+                <Record Type="UI.DataField">
+                  <PropertyValue Property="Value" Path="apartmentNo"/>
+                  <PropertyValue Property="Label" String="Apartment No"/>
+                </Record>
+                <Record Type="UI.DataField">
+                  <PropertyValue Property="Value" Path="city"/>
+                  <PropertyValue Property="Label" String="City"/>
+                </Record>
+              </Collection>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="UI.FieldGroup" Qualifier="HeaderDetails2">
+          <Record Type="UI.FieldGroupType">
+            <PropertyValue Property="Data">
+              <Collection>
+                <Record Type="UI.DataField">
+                  <PropertyValue Property="Value" Path="buildingType"/>
+                  <PropertyValue Property="Label" String="Building Type Code"/>
+                </Record>
+                <Record Type="UI.DataField">
+                  <PropertyValue Property="Value" Path="buildingTypeName"/>
+                  <PropertyValue Property="Label" String="Building Type Name"/>
+                </Record>
+                <Record Type="UI.DataField">
+                  <PropertyValue Property="Value" Path="floorArea"/>
+                  <PropertyValue Property="Label" String="Floor Area (m²)"/>
+                </Record>
+                <Record Type="UI.DataField">
+                  <PropertyValue Property="Value" Path="readingDate"/>
+                  <PropertyValue Property="Label" String="Reading Date"/>
+                </Record>
+              </Collection>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="UI.HeaderFacets">
+          <Collection>
+            <Record Type="UI.ReferenceFacet">
+              <PropertyValue Property="Target" AnnotationPath="@UI.DataPoint#Avatar"/>
+            </Record>
+            <Record Type="UI.ReferenceFacet">
+              <PropertyValue Property="Label" String="Main Info"/>
+              <PropertyValue Property="Target" AnnotationPath="@UI.FieldGroup#HeaderDetails1"/>
+            </Record>
+            <Record Type="UI.ReferenceFacet">
+              <PropertyValue Property="Label" String="Building Info"/>
+              <PropertyValue Property="Target" AnnotationPath="@UI.FieldGroup#HeaderDetails2"/>
+            </Record>
+          </Collection>
+        </Annotation>
+        <Annotation Term="UI.SelectionFields">
+          <Collection>
+            <PropertyPath>ID</PropertyPath>
+            <PropertyPath>apartmentNo</PropertyPath>
+            <PropertyPath>city</PropertyPath>
+          </Collection>
+        </Annotation>
+        <Annotation Term="UI.LineItem">
+          <Collection>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="ID"/>
+            </Record>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="apartmentNo"/>
+            </Record>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="city"/>
+            </Record>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="buildingType"/>
+            </Record>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="buildingTypeName"/>
+            </Record>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="floorArea"/>
+            </Record>
+            <Record Type="UI.DataField">
+              <PropertyValue Property="Value" Path="readingDate"/>
+            </Record>
+          </Collection>
+        </Annotation>
+        <Annotation Term="UI.FieldGroup" Qualifier="Main">
+          <Record Type="UI.FieldGroupType">
+            <PropertyValue Property="Data">
+              <Collection>
+                <Record Type="UI.DataField">
+                  <PropertyValue Property="Value" Path="ID"/>
+                  <PropertyValue Property="Label" String="ID"/>
+                </Record>
+                <Record Type="UI.DataField">
+                  <PropertyValue Property="Value" Path="apartmentNo"/>
+                  <PropertyValue Property="Label" String="Apartment No"/>
+                </Record>
+                <Record Type="UI.DataField">
+                  <PropertyValue Property="Value" Path="city"/>
+                  <PropertyValue Property="Label" String="City"/>
+                </Record>
+                <Record Type="UI.DataField">
+                  <PropertyValue Property="Value" Path="buildingType"/>
+                  <PropertyValue Property="Label" String="Building Type Code"/>
+                </Record>
+                <Record Type="UI.DataField">
+                  <PropertyValue Property="Value" Path="buildingTypeName"/>
+                  <PropertyValue Property="Label" String="Building Type Name"/>
+                </Record>
+                <Record Type="UI.DataField">
+                  <PropertyValue Property="Value" Path="floorArea"/>
+                  <PropertyValue Property="Label" String="Floor Area (m²)"/>
+                </Record>
+                <Record Type="UI.DataField">
+                  <PropertyValue Property="Value" Path="readingDate"/>
+                  <PropertyValue Property="Label" String="Reading Date"/>
+                </Record>
+              </Collection>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="UI.FieldGroup" Qualifier="table">
+          <Record Type="UI.FieldGroupType">
+            <PropertyValue Property="Data">
+              <Collection>
+                <Record Type="UI.DataField">
+                  <PropertyValue Property="Value" Path="apartmentNo"/>
+                  <PropertyValue Property="Label" String="Message Sender"/>
+                </Record>
+                <Record Type="UI.DataField">
+                  <PropertyValue Property="Value" Path="city"/>
+                  <PropertyValue Property="Label" String="Chat Content"/>
+                </Record>
+              </Collection>
+            </PropertyValue>
+          </Record>
+        </Annotation>
+        <Annotation Term="UI.Facets">
+          <Collection>
+            <Record Type="UI.ReferenceFacet">
+              <PropertyValue Property="Label" String="Consumption Details"/>
+              <PropertyValue Property="Target" AnnotationPath="@UI.FieldGroup#Main"/>
+            </Record>
+            <Record Type="UI.ReferenceFacet">
+              <PropertyValue Property="Label" String="Consumption"/>
+              <PropertyValue Property="Target" AnnotationPath="@UI.FieldGroup#table"/>
+            </Record>
+          </Collection>
+        </Annotation>
+      </Annotations>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>
